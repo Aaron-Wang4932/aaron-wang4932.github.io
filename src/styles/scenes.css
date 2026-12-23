@@ -123,6 +123,22 @@
     );
 }
 
+/* Project list */
+
+.projectList {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-accent-dark) transparent;
+}
+
+.projectList {
+    scroll-snap-type: y proximity;
+    scroll-padding-top: 0.25rem;
+}
+
+.projectList > a {
+    scroll-snap-align: start;
+}
+
 /* Responsive scenes */
 
 @media (max-width: 850px) {

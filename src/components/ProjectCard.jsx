@@ -1,5 +1,5 @@
 function ProjectCard({status, date, title, description, url}) {
-    const isDone = (status === "done :)");
+    const isDone = (status === "done");
     return (
         <a href={url} target="_blank" rel="noopener noreferrer">
             <div
@@ -7,9 +7,6 @@ function ProjectCard({status, date, title, description, url}) {
                 <div className="flex gap-3 items-baseline mb-2 text-xs">
                 <span className={isDone ? "text-done" : "text-wip"}>
                     [ {status} ]
-                </span>
-                    <span className="text-text-5 select-none">
-                    {date}
                 </span>
                 </div>
                 <div className="text-lg text-text-1 mb-1.5 transition hover:underline hover:text-highlight">
