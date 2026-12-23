@@ -1,0 +1,85 @@
+/* Smooth scrolling */
+
+html[data-motion="full"] {
+    scroll-behavior: smooth;
+}
+
+/* Toast notification */
+
+.motionNotice {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+
+    z-index: 20;
+    pointer-events: none;
+}
+
+.motionNotice span {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+
+    background-color: var(--color-card);
+    border: 1px solid var(--color-accent);
+    color: var(--color-text-1);
+
+    padding: 0.75rem 1.25rem;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    white-space: nowrap;
+
+    animation: toastIn 250ms ease-out;
+}
+
+/* Pixel heart */
+
+.motionNotice span::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    background-color: #ff243e;
+    flex-shrink: 0;
+
+    clip-path: polygon(
+            14% 0%, 43% 0%, 43% 14%,
+            57% 14%, 57% 0%, 86% 0%,
+            86% 14%, 100% 14%, 100% 50%,
+            86% 50%, 86% 64%, 71% 64%,
+            71% 79%, 57% 79%, 57% 93%,
+            43% 93%, 43% 79%, 29% 79%,
+            29% 64%, 14% 64%, 14% 50%,
+            0% 50%, 0% 14%, 14% 14%
+    );
+}
+
+/* Toast animation */
+
+@keyframes toastIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Reduced-motion overrides */
+
+html[data-motion="less"] {
+    scroll-behavior: auto;
+}
+
+html[data-motion="less"] :is(.siteBar, .scene) * {
+    animation: none !important;
+    transition: none !important;
+    translate: none !important;
+}
+
+html[data-motion="less"] .motionNotice span {
+    animation: none;
+}

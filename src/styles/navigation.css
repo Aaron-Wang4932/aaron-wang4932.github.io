@@ -1,0 +1,83 @@
+/* Header layout */
+
+.siteBar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(10px);
+}
+
+.barInner,
+.barLinks {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.barInner {
+    min-height: 4rem;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.75rem clamp(1rem, 4vw, 2.5rem);
+}
+
+/* Navigation links */
+
+.barLinks {
+    gap: 0.65rem;
+    color: #fff6e2;
+}
+
+.barLinks .pick {
+    margin-left: 1.45em;
+}
+
+/* Motion toggle */
+
+.motionButton {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin-left: 0.75rem;
+
+    border: 1px solid var(--color-accent-dark);
+    border-radius: 6px;
+    background-color: var(--color-card);
+    cursor: pointer;
+}
+
+.motionButton:hover,
+.motionButton:focus-visible {
+    border-color: #ffd379;
+    background-color: var(--color-line);
+}
+
+/* Bird sprites */
+
+.birdIcon {
+    display: grid;
+    grid-template-columns: repeat(12, 2px);
+    grid-template-rows: repeat(12, 2px);
+}
+
+.pixel-b {
+    background-color: var(--color-text-2);
+}
+
+.pixel-g {
+    background-color: #ffd379;
+}
+
+/* Responsive navigation */
+
+@media (max-width: 640px) {
+    .barInner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .barLinks {
+        gap: 0.4rem;
+    }
+}

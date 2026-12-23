@@ -1,41 +1,132 @@
-import Navbar from './components/Navbar'
-import Hero from './components/Hero'
-import ProjectLog from "./components/ProjectLog.jsx";
-import Footer from './components/Footer'
-import Beams from './components/Beams'
+import Navbar from "./components/Navbar";
+import Hero from "./components/Hero";
+import ProjectLog from "./components/ProjectLog";
+import Footer from "./components/Footer";
+import Sunset from "./components/Sunset";
 
-function App() {
+import { useState, useEffect, useRef } from "react";
+
+export default function App() {
+    const [system, setSystem] = useState(() =>
+        matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+
+    const [choice, setChoice] = useState(() => {
+        try {
+            return localStorage.getItem("sunset-motion");
+        } catch {
+            return null;
+        }
+    });
+
+    const reduced = choice === null ? system : choice === "on";
+    const [notice, setNotice] = useState("");
+
+    const bar = useRef(null);
+
+    // Listen for changes to the system motion preference
+    useEffect(() => {
+        const query = matchMedia("(prefers-reduced-motion: reduce)");
+        const update = () => setSystem(query.matches);
+
+        query.addEventListener("change", update);
+
+        return () => query.removeEventListener("change", update);
+    }, []);
+
+    // Dynamically measure the navbar height
+    useEffect(() => {
+        const node = bar.current;
+        const root = document.documentElement;
+
+        const measure = () =>
+            root.style.setProperty("--bar", node.offsetHeight + "px");
+
+        const observer = new ResizeObserver(measure);
+
+        measure();
+        observer.observe(node);
+
+        return () => observer.disconnect();
+    }, []);
+
+    // Synchronize the motion preference with CSS
+    useEffect(() => {
+        document.documentElement.dataset.motion = reduced ? "less" : "full";
+    }, [reduced]);
+
+    // Dismiss the notification after 2.5 seconds
+    useEffect(() => {
+        if (!notice) return;
+
+        const timer = setTimeout(() => {
+            setNotice("");
+        }, 2500);
+
+        return () => clearTimeout(timer);
+    }, [notice]);
+
+    // Toggle and persist the motion preference
+    function toggleMotion() {
+        const nextSel = reduced ? "off" : "on";
+
+        setChoice(nextSel);
+
+        try {
+            localStorage.setItem("sunset-motion", nextSel);
+        } catch {
+            // Preference remains available for this visit.
+        }
+
+        setNotice(
+            nextSel === "on"
+                ? "reduced motion enabled"
+                : "reduced motion disabled"
+        );
+    }
+
     return (
-        <div className="relative isolate min-h-screen bg-base overflow-hidden">
-            <div className="absolute inset-0 -z-10 opacity-25">
-                <Beams
-                    beamWidth={3}
-                    beamHeight={30}
-                    beamNumber={20}
-                    lightColor="#c5d0ed"
-                    speed={5}
-                    noiseIntensity={1.75}
-                    scale={0.2}
-                    rotation={67}
-                />
-            </div>
-
-            <nav className="w-full bg-base/70 border-b border-line">
-                <div className="px-10 py-4">
-                    <Navbar />
-                </div>
+        <>
+            <nav
+                ref={bar}
+                className="siteBar bg-base/70 border-b border-line"
+                aria-label="Main"
+            >
+                <Navbar reduced={reduced} onToggle={toggleMotion} />
             </nav>
 
-            <div className="relative px-10 py-12 max-w-2xl mx-auto">
-                <div className="relative">
-                    <div className="absolute -top-10 left-0 w-72 h-72 bg-accent/20 blur-3xl rounded-full -z-10"></div>
-                    <Hero />
-                </div>
-                <ProjectLog />
-                <Footer />
+            <main>
+                <section className="scene" id="home" aria-label="Home">
+                    <Sunset reduced={reduced} />
+                    <div className="content">
+                        <Hero />
+                        <ProjectLog />
+                    </div>
+                </section>
+
+                <section className="scene" id="about" aria-labelledby="bio">
+                    <div className="content">
+                        <h2 id="bio">about</h2>
+                    </div>
+                </section>
+
+                <section className="scene" id="skills" aria-labelledby="tools">
+                    <div className="content">
+                        <h2 id="tools">skills</h2>
+                    </div>
+                </section>
+
+                <section className="scene" id="contact" aria-labelledby="reach">
+                    <div className="content">
+                        <h2 id="reach">contact</h2>
+                        <Footer />
+                    </div>
+                </section>
+            </main>
+
+            <div className="motionNotice" role="status">
+                {notice && <span key={notice}>{notice}</span>}
             </div>
-        </div>
+        </>
     );
 }
-
-export default App

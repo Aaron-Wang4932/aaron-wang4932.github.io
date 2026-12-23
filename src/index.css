@@ -1,4 +1,9 @@
 @import "tailwindcss";
+@import "./styles/navigation.css";
+@import "./styles/scenes.css";
+@import "./styles/motion.css";
+
+/* Theme */
 
 @theme {
   --color-void: #0c0a15;
@@ -27,6 +32,18 @@
   --color-wip-dark: #412402;
 }
 
+/* Global layout */
+
+html {
+  --bar: 4rem;
+
+  scroll-padding-top: var(--bar);
+  overscroll-behavior-y: none;
+  background-color: var(--color-base);
+}
+
 body {
   font-family: 'Courier Prime', monospace;
+  background-color: var(--color-base);
+  color: var(--color-text-1);
 }
