@@ -10,7 +10,7 @@ export const projects = [
         id: 2,
         status: "done",
         title: "exploratory paper on error-correcting codes",
-        description: "latex-formatted research paper on the mathematics behind error-correcting codes which form the backbone of modern data transmission",
+        description: "latex-formatted research paper on the mathematics behind error-correcting codes that which form the backbone of modern data transmission",
         url: "https://github.com/Aaron-Wang4932/ecc-paper"
     },
     {
