@@ -7,24 +7,19 @@ function ProjectLog() {
 
     useLayoutEffect(() => {
         const container = list.current;
-        const cards = container.children;
+        const cards = Array.from(container.children).slice(0, 3);
 
-        if (cards.length <= 3) return;
-
+        // Measure every possible cutoff so CSS can switch at any zoom level.
         function measure() {
-            const third = cards[2];
-
-            container.style.maxHeight =
-                third.offsetTop + third.offsetHeight + "px";
+            cards.forEach((card, i) => {
+                const bottom = card.offsetTop + card.offsetHeight;
+                container.style.setProperty(`--cards-${i + 1}`, bottom + "px");
+            });
         }
 
         const observer = new ResizeObserver(measure);
-
         measure();
-
-        for (const card of Array.from(cards).slice(0, 3)) {
-            observer.observe(card);
-        }
+        cards.forEach(card => observer.observe(card));
 
         return () => observer.disconnect();
     }, []);
@@ -37,6 +32,9 @@ function ProjectLog() {
 
             <div
                 ref={list}
+                role="region"
+                aria-label="Projects"
+                tabIndex={0}
                 className="projectList relative flex flex-col gap-3.5 overflow-y-auto pt-1 pr-2 [&>*]:shrink-0"
             >
                 {projects.map(project => (

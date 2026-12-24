@@ -4,7 +4,9 @@ export function createSunset(canvas) {
     const W = canvas.width;
     const H = canvas.height;
 
-    const sunX = 377;
+    // Preserve the original framing inside a wider, continuous landscape.
+    const margin = (W - 480) / 2;
+    const sunX = margin + 377;
     const sunY = 171;
     const radius = 48;
     const horizon = 211;
@@ -48,6 +50,12 @@ export function createSunset(canvas) {
     const sky = layer();
     const valley = layer();
     const banks = layer();
+
+    const foreground = layer();
+    const treeX = margin + 48;
+    const foregroundColour = "#210e29";
+    const groundHeights = [];
+
     const clouds = [];
     const ripples = [];
 
@@ -90,7 +98,7 @@ export function createSunset(canvas) {
             ["#ffb638", "#ffdb5c", "#fff198"]
         ];
 
-        for (let i = 0; i < 63; i++) {
+        for (let i = 0; i < 63 * W / 480; i++) {
             const x = random() * W;
             const y = random() * 184;
             const width = 32 + random() * 122;
@@ -148,7 +156,7 @@ export function createSunset(canvas) {
             const [shadow, light, haze] = palettes[k];
             const ridge = [];
             for (let x = 0; x < W; x++) {
-                const d = Math.min(1, Math.abs(x - sunX) / (0.43 * W));
+                const d = Math.min(1, Math.abs(x - sunX) / (0.43 * 480));
                 const variation = broad(x) + medium(x) + fine(x) + detail(x);
                 // Keep the middle low so the valley opens onto the water.
                 ridge[x] = Math.round(184 + 10 * k - d * (34 + 6 * k)
@@ -187,7 +195,7 @@ export function createSunset(canvas) {
             const width = right - left + 1;
 
             dot(valley, 0, y, earth[band], W);
-            for (let j = 0; j < 28; j++) {
+            for (let j = 0; j < 28 * W / 480; j++) {
                 dot(valley, random() * W, y, random() < 0.5 ? "#51133b33" : "#ff96712b",
                     1 + random() * 14);
             }
@@ -242,6 +250,201 @@ export function createSunset(canvas) {
         }
     }
 
+    function drawGround() {
+        const random = generator(seed + 300);
+        const rough = noise(26, 3, random);
+
+        for (let x = 0; x < W; x++) {
+            const hill = 40 * Math.exp(-(((x - treeX) / 96) ** 2));
+            const y = Math.round(H - 15 - hill + rough(x));
+
+            groundHeights[x] = y;
+
+            dot(foreground, x, y, foregroundColour, 1, H - y);
+        }
+    }
+
+    // Grass follows the same contour as the roots. Grow it in uneven tufts.
+    function drawGrass() {
+        const random = generator(seed + 301);
+        for (let x = 0; x < W; x++) {
+            if (random() > 0.55) continue;
+            const height = 2 + random() * (4 + 2 * Math.sin(x / 11));
+            for (let blade = 0; blade < 3; blade++) {
+                const lean = random() * 6 - 2;
+                const length = height * (0.45 + random());
+                for (let i = 0; i < length; i++) {
+                    dot(foreground, x + lean * (i / length) ** 2,
+                        groundHeights[x] - i, foregroundColour);
+                }
+            }
+        }
+    }
+
+    // Each point is [horizontal distance from trunk, y, thickness].
+    function branch(points, colour = foregroundColour) {
+        for (let i = 1; i < points.length; i++) {
+            const [x, y, w] = points[i - 1];
+            const [endX, endY, endW] = points[i];
+            const steps = Math.max(1, Math.abs(endX - x), Math.abs(endY - y));
+            for (let j = 0; j <= steps; j++) {
+                const t = j / steps;
+                const size = Math.round(w + (endW - w) * t);
+                const offset = Math.floor(size / 2);
+                dot(foreground, treeX + x + (endX - x) * t - offset,
+                    y + (endY - y) * t - offset, colour, size, size);
+            }
+        }
+    }
+
+    const perchX = 194;
+    const perchY = 93;
+
+    // Fill each root down to the actual hill surface, even on uneven ground.
+    function drawRoots() {
+        for (let dx = -54; dx <= 60; dx++) {
+            const x = treeX + dx;
+            const reach = dx < 0 ? 54 : 60;
+            const t = Math.abs(dx) / reach;
+            const rise = Math.round(32 * (1 - t) ** 3 + 3 * (1 - t));
+            const y = groundHeights[x];
+            dot(foreground, x, y - rise, foregroundColour, 1, rise + 2);
+        }
+    }
+
+    function drawTree() {
+        const base = groundHeights[treeX];
+        branch([[-3, base + 3, 30], [-8, base - 25, 23], [-12, 187, 19], [-8, 152, 20],
+            [-14, 127, 17], [-11, 92, 14], [0, 64, 9], [25, 22, 3]]);
+        drawRoots();
+        branch([[-9, 167, 16], [12, 136, 13], [43, 115, 10], [83, 108, 8],
+            [117, 95, 6], [145, 92, 5], [170, 96, 4], [perchX, perchY, 3],
+            [206, 91, 2], [222, 83, 1]]);
+        branch([[42, 115, 8], [55, 94, 6], [60, 69, 4], [86, 42, 2]]);
+        branch([[60, 70, 4], [47, 53, 3], [41, 29, 1]]);
+        branch([[114, 96, 5], [134, 75, 3], [142, 51, 1]]);
+        branch([[133, 77, 3], [155, 67, 2], [164, 56, 1]]);
+        branch([[79, 108, 4], [108, 112, 2], [126, 108, 1]]);
+        branch([[-13, 130, 13], [-34, 109, 9], [-70, 92, 6], [-105, 58, 3]]);
+        branch([[-12, 102, 9], [-25, 66, 6], [-50, 33, 2]]);
+        // Broken lines of reflected light on the sunward side.
+        branch([[2, 170, 2], [-3, 188, 1], [-1, 206, 1]], "#602044");
+        branch([[4, base - 25, 2], [10, base - 14, 1], [25, groundHeights[treeX + 25] - 4, 1]], "#602044");
+        branch([[65, 108, 1], [82, 105, 1], [101, 99, 1]], "#8f2e50");
+    }
+
+    // Overlap bits of leaves, leaving sky between the outer twigs.
+    const crown = [
+        [-122, 43, 53, 38], [-84, 23, 46, 46], [-45, 33, 48, 54], [-10, 9, 59, 45], [14, 44, 36, 28],
+        [61, 13, 58, 36], [85, 40, 36, 19], [115, 12, 56, 27],
+        [144, 40, 31, 18], [168, 53, 15, 10], [175, 18, 37, 15],
+        [210, 28, 15, 8], [-35, 81, 20, 15], [43, 73, 15, 9]
+    ];
+
+    function drawCanopy() {
+        const random = generator(seed + 302);
+        for (const [dx, cy, rx, ry] of crown) {
+            for (let i = 0; i < rx * ry / 3; i++) {
+                const u = 2 * random() - 1;
+                const v = 2 * random() - 1;
+                const distance = u * u + v * v;
+                if (distance > 1) continue;
+                const x = treeX + dx + rx * u;
+                const y = cy + ry * v;
+                const lit = u + v > 0.65 && random() < 0.33;
+                const colour = lit ? "#552044" : foregroundColour;
+                const size = distance < 0.62 ? 5 : 2;
+                dot(foreground, x, y, colour, size + 2, size);
+                dot(foreground, x + 1, y - 1, colour, size, size + 2);
+                if (distance > 0.78) {
+                    dot(foreground, x + 7 * u, y + 7 * v,
+                        lit ? "#b43d53" : foregroundColour, 2, 1);
+                }
+            }
+        }
+    }
+
+    // A round birb
+    const feathers = {
+        a: "#210e29", b: "#842454", c: "#e33a60", d: "#ff802b",
+        e: "#ffd353", f: "#fffaa8", g: "#fff9ee"
+    };
+    const bird = [
+        ".......aaaaaaa.....",
+        ".....aadddddddaa...",
+        "....adddeeeeeedda..",
+        "...acdddeeeeeeeeda.",
+        "..accdddeeeefffeea.",
+        "..acccddeeefffffea.",
+        ".abcccccdeeffffffaa",
+        ".abbccccddeeefeeeda",
+        ".abbbccccddeefffea.",
+        "aabbbaabccdefffffa.",
+        "aabbbaaabbdefffffa.",
+        ".abbbbbbbcdeffffea.",
+        "..aabbbbcdeffffea..",
+        "...aabccdeeeeeea...",
+        ".....aabdddddaa....",
+        ".......aaaaaa......"
+    ];
+
+    function drawBird(seconds) {
+        const x = treeX + perchX;
+        const feet = perchY - 2;
+        const bob = Math.sin(seconds * 2.6) > 0.6 ? 1 : 0;
+        const top = feet - bird.length - bob;
+        const flick = seconds % 3.7 < 0.35 ? 2 : 0;
+        for (const dx of [-2, 2]) {
+            dot(c, x + dx, feet - 3, feathers.a, 1, 4);
+            dot(c, x + dx, feet, feathers.e, 2);
+        }
+        dot(c, x - 14, top + 9 - flick, feathers.a, 7, 3);
+        dot(c, x - 12, top + 10 - flick, feathers.c, 5, 1);
+        dot(c, x - 11, top + 11 - flick, feathers.a, 5, 2);
+        dot(c, x - 13, top + 10 - flick, feathers.b, 2);
+        bird.forEach((row, y) => {
+            for (let i = 0; i < row.length; i++) {
+                if (row[i] !== ".") dot(c, x + i - 9, top + y, feathers[row[i]]);
+            }
+        });
+        dot(c, x + 9, top + 6, feathers.a, 3, 2);
+        dot(c, x + 9, top + 6, feathers.e, 2);
+        dot(c, x + 4, top + 6, feathers.a, 3);
+        if (seconds % 4.6 < 4.42) {
+            dot(c, x + 4, top + 4, feathers.a, 3, 3);
+            dot(c, x + 5, top + 4, feathers.g);
+        }
+    }
+
+    const leaves = [];
+
+    function makeLeaves() {
+        const random = generator(seed + 303);
+        for (let i = 0; i < 85; i++) {
+            const [dx, cy, rx, ry] = crown[Math.floor(random() * crown.length)];
+            leaves.push({
+                x: treeX + dx + (random() - 0.5) * rx,
+                y: cy + ry * 0.55,
+                phase: random(), duration: 12 + random() * 12,
+                drift: 190 + random() * 190,
+                colour: ["#411437", "#862447", "#cf4053", "#ff9660"][i % 4]
+            });
+        }
+    }
+
+    function drawLeaves(seconds) {
+        for (const leaf of leaves) {
+            const t = (seconds / leaf.duration + leaf.phase) % 1;
+            const angle = t * 36 + leaf.phase * 12;
+            const x = leaf.x + leaf.drift * t + 9 * Math.sin(angle);
+            const y = leaf.y + (H - leaf.y) * t + 3 * Math.sin(angle * 2);
+            if (y >= groundHeights[Math.round(x)] - 1) continue;
+            const tilt = Math.round(Math.cos(angle * 2));
+            dot(c, x, y, leaf.colour, 2);
+            dot(c, x + 1, y + tilt, leaf.colour, 2);
+        }
+    }
+
     function shimmer(seconds) {
         for (const r of ripples) {
             if (Math.sin(2.3 * seconds + r.phase) > 0.38) {
@@ -256,7 +459,9 @@ export function createSunset(canvas) {
         c.drawImage(valley.canvas, 0, 0);
         shimmer(seconds);
         c.drawImage(banks.canvas, 0, 0);
-        // large tree and foreground will go here.
+        drawLeaves(seconds);
+        c.drawImage(foreground.canvas, 0, 0);
+        drawBird(seconds);
     }
 
     // Generate the static layers and initialize animation data once.
@@ -265,6 +470,11 @@ export function createSunset(canvas) {
     drawMountains();
     drawRiver();
     drawBanks();
+    drawGround();
+    drawGrass();
+    drawTree();
+    drawCanopy();
+    makeLeaves();
 
     // React controls when this function is called.
     return draw;

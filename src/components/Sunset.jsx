@@ -49,7 +49,7 @@ export default function Sunset({ reduced }) {
         <canvas
             ref={canvasRef}
             className="sceneCanvas"
-            width={480}
+            width={960}
             height={300}
             aria-hidden="true"
         />

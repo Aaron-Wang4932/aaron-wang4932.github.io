@@ -120,3 +120,11 @@
         gap: 0.4rem;
     }
 }
+
+/* Preserve the motion button target while making room for Home at high zoom. */
+@media (max-height: 31rem) and (min-width: 38rem) {
+    .barInner {
+        min-height: 3rem;
+        padding-block: 0.125rem;
+    }
+}
