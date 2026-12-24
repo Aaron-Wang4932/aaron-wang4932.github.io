@@ -52,16 +52,16 @@ function Navbar({ reduced, onToggle }) {
 
             <div className="barLinks">
                 <a className="pick" href="#home">home</a>
-                <span aria-hidden="true">·</span>
+                <span aria-hidden="true" className="select-none">·</span>
 
                 <a className="pick" href="#about">about</a>
-                <span aria-hidden="true">·</span>
+                <span aria-hidden="true" className="select-none">·</span>
 
                 <a className="pick" href="#skills">skills</a>
-                <span aria-hidden="true">·</span>
+                <span aria-hidden="true" className="select-none">·</span>
 
                 <a className="pick" href="#contact">contact</a>
-                <span aria-hidden="true">·</span>
+                <span aria-hidden="true" className="select-none">·</span>
 
                 <button
                     type="button"
