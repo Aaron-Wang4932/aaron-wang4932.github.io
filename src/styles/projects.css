@@ -1,0 +1,177 @@
+.projectCard {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.projectHint {
+    color: var(--color-accent-light);
+}
+
+.projectCard:is(:hover, :focus-visible) {
+    border-color: var(--color-accent-light);
+    outline-offset: -3px;
+}
+
+.projectCard:is(:hover, :focus-visible) .projectHint,
+.projectDialog :is(button, a) {
+    color: var(--color-highlight);
+}
+
+html:has(.projectDialog[open]) {
+    overflow: hidden;
+}
+
+.projectDialog {
+    --inset: clamp(1rem, 4vw, 2rem);
+    margin: auto;
+    width: min(40rem, 92vw);
+    max-height: 90dvh;
+    background: linear-gradient(135deg, #241a36, var(--color-base) 70%);
+    color: var(--color-text-2);
+    border: 2px solid var(--color-accent-light);
+    border-radius: 6px;
+    box-shadow: 5px 5px var(--color-void);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    overscroll-behavior: none;
+    scroll-padding-block: 3.5rem;
+    scrollbar-color: var(--color-accent-dark) transparent;
+}
+
+.projectDialog::backdrop {
+    background: #0c0719ab;
+    backdrop-filter: blur(4px);
+}
+
+.projectBody > header, .projectBody > footer {
+    background: var(--color-base);
+    padding: 0.75rem var(--inset);
+}
+
+.projectBody > header {
+    position: sticky;
+    top: 0;
+    border-bottom: 1px solid #493674;
+}
+
+.projectBody > footer {
+    position: sticky;
+    bottom: 0;
+    border-top: 1px solid #493674;
+}
+
+.projectDialog :is(button, a):hover {
+    cursor: pointer;
+    color: #ffd379;
+    text-decoration: underline;
+}
+
+.projectDetails {
+    padding: 1.25rem var(--inset) 1.5rem;
+}
+
+.projectDetails h3 {
+    color: var(--color-text-1);
+    font-size: clamp(1.25rem, 4vw, 1.6rem);
+    font-weight: bold;
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+}
+
+.projectDetails h4 {
+    color: #ff90c4;
+    font-weight: bold;
+    margin: 1.25rem 0 0.5rem;
+}
+
+.techTag {
+    background: #30234d;
+    color: #e5d6ff;
+    border: 1px solid #594482;
+    border-radius: 4px;
+    padding: 0.125rem 0.5rem;
+    font-size: 0.875rem;
+}
+
+.featureList li {
+    display: grid;
+    grid-template-columns: 1.25rem 1fr;
+    margin-top: 0.6rem;
+}
+
+.featureList li::before {
+    content: "✦";
+    color: #ffd379;
+}
+
+html[data-motion="full"] .projectCard {
+    transition: transform 200ms ease, background-color 200ms ease, border-color 200ms ease;
+}
+
+html[data-motion="full"] .projectCard:hover {
+    transform: translateY(-4px);
+}
+
+.galleryBar, .galleryControls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.galleryBar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin: 1rem 0 0.5rem;
+}
+
+.galleryBar h4 {
+    margin: 0;
+}
+
+.galleryControls {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+}
+
+.galleryControls button {
+    width: 2.75rem;
+    height: 2.75rem;
+    background: #30234d;
+    border: 1px solid #594482;
+    border-radius: 4px;
+    font-size: 1.35rem;
+}
+
+.galleryControls button:is(:hover, :focus-visible) {
+    border-color: #ffd379;
+    text-decoration: none;
+}
+
+/* Keep the controls in place when screenshots have different proportions. */
+.projectGallery a {
+    display: block;
+    aspect-ratio: 3 / 2;
+    max-height: 50dvh;
+    width: 100%;
+    background: transparent;
+    border: none;
+}
+
+.projectGallery img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    cursor: zoom-in;
+}
+
+html[data-motion="full"] .projectDialog[open] {
+    animation: expandProject 160ms ease-out;
+}
+
+@keyframes expandProject {
+    from { opacity: 0; transform: scale(0.96); }
+}
