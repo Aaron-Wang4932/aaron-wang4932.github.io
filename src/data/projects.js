@@ -53,7 +53,7 @@ export const projects = [
         id: 4,
         status: "done",
         title: "taam inventory management system",
-        description: "android application which allows users to view toronto asian art museum (taam) artifacts online and allows admins to add, edit, and delete artifacts (cscb07 course project) ",
+        description: "android application allowing users to view toronto asian art museum (taam) artifacts online and allows admins to add, edit, and delete artifacts — cscb07 course project ",
         techStack: ["java", "gradle", "firebase realtime db", "firebase auth", "mockito", "jira", "supabase"],
         features: [
             "sign up or login with secure authentication",
